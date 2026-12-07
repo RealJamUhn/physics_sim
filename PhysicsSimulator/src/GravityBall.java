@@ -129,19 +129,29 @@ public class GravityBall extends JPanel {
             double netgx;
             double netgy;
 
+            for (int i = 0; i < objects; i++) {
+                if (gball.get(i) == null) continue;
+                for (int j = 0; j < objects; j++) {
+                    if (j != i && gball.get(j) != null) {
+                        gf[j] = gball.get(i).GMove(gball.get(j).getX(), gball.get(j).getY(), gball.get(i).getMass(), gball.get(j).getMass(), gball.get(j).getDiameter());
+                        netGx[i] += gf[j][0];
+                        netGy[i] += gf[j][1];
+                    }
+                }
+            }
             outerloop:
             for(int i=0; i<objects; i++) {
                 if(gball.get(i)!=null) {
-                    for (int j = 0; j < objects; j++) {
-                        if(gball.get(j)!=null) {
-                            if (j != i) {
 
-                                gf[j] = gball.get(i).GMove(gball.get(j).getX(), gball.get(j).getY(), gball.get(i).getMass(), gball.get(j).getMass(), gball.get(j).getDiameter());
-                                netGx[i] += gf[j][0];
-                                netGy[i] += gf[j][1];
-                            }
-                        }
-                    }
+
+
+
+
+
+
+
+
+
                     MathContext mc
                             = new MathContext(10);
                     for (int j = 0; j < objects; j++) {
@@ -149,21 +159,21 @@ public class GravityBall extends JPanel {
                             if (j != i) {
                                 if (gball.get(i).collideWith(gball.get(j).getX(), gball.get(j).getY(), gball.get(j).getDiameter())) {
                                     if (gball.get(i).getDiameter() >= gball.get(j).getDiameter()) {
-                                        unitNorm = GBall.calculateVector(gball.get(i).getX(), gball.get(j).getX(), gball.get(i).getY(), gball.get(j).getY(), gball.get(i).getDiameter(), gball.get(j).getDiameter());
+
                                         momSum = new BigDecimal[]{gball.get(i).getMass().multiply(gball.get(i).getVx()).add(gball.get(j).getMass().multiply(gball.get(j).getVx())), gball.get(i).getMass().multiply(gball.get(i).getVy()).add(gball.get(j).getMass().multiply(gball.get(j).getVy()))};
                                         vAvg = new BigDecimal[]{momSum[0].divide(gball.get(i).getMass().add(gball.get(j).getMass()), 100, RoundingMode.HALF_EVEN), momSum[1].divide(gball.get(i).getMass().add(gball.get(j).getMass()), 100, RoundingMode.HALF_EVEN)};
-                                        BigDecimal scalar = vAvg[0].multiply(unitNorm[0]).add(vAvg[1].multiply(unitNorm[1]));
-                                        gball.get(i).setVx(unitNorm[0].multiply(scalar));
-                                        gball.get(i).setVy(unitNorm[1].multiply(scalar));
+
+                                        gball.get(i).setVx(vAvg[0]);
+                                        gball.get(i).setVy(vAvg[1]);
                                         gball.get(i).setMass(gball.get(i).getMass().add(gball.get(j).getMass()));
                                         gball.set(j, null);
                                     } else {
-                                        unitNorm = GBall.calculateVector(gball.get(j).getX(), gball.get(i).getX(), gball.get(j).getY(), gball.get(i).getY(), gball.get(j).getDiameter(), gball.get(i).getDiameter());
+
                                         momSum = new BigDecimal[]{gball.get(j).getMass().multiply(gball.get(j).getVx()).add(gball.get(i).getMass().multiply(gball.get(i).getVx())), gball.get(j).getMass().multiply(gball.get(j).getVy()).add(gball.get(i).getMass().multiply(gball.get(i).getVy()))};
                                         vAvg = new BigDecimal[]{momSum[0].divide(gball.get(j).getMass().add(gball.get(i).getMass()), 100, RoundingMode.HALF_EVEN), momSum[1].divide(gball.get(j).getMass().add(gball.get(i).getMass()), 100, RoundingMode.HALF_EVEN)};
-                                        BigDecimal scalar = vAvg[0].multiply(unitNorm[0]).add(vAvg[1].multiply(unitNorm[1]));
-                                        gball.get(j).setVx(unitNorm[0].multiply(scalar));
-                                        gball.get(j).setVy(unitNorm[1].multiply(scalar));
+
+                                        gball.get(j).setVx(vAvg[0]);
+                                        gball.get(j).setVy(vAvg[1]);
                                         gball.get(j).setMass(gball.get(j).getMass().add(gball.get(i).getMass()));
                                         gball.set(i, null);
                                         break outerloop;
@@ -181,8 +191,8 @@ public class GravityBall extends JPanel {
                     }
                     ax[i] = netgx / gball.get(i).getMass().doubleValue();
                     ay[i] = netgy / gball.get(i).getMass().doubleValue();
-                    gball.get(i).setVx(BigDecimal.valueOf(gball.get(i).getVx().doubleValue() + ax[i] * dt / 2));
-                    gball.get(i).setVy(BigDecimal.valueOf(gball.get(i).getVy().doubleValue() + ay[i] * dt / 2));
+                    gball.get(i).setVx(BigDecimal.valueOf(gball.get(i).getVx().doubleValue() + ax[i] * dt));
+                    gball.get(i).setVy(BigDecimal.valueOf(gball.get(i).getVy().doubleValue() + ay[i] * dt));
                     gball.get(i).setX(gball.get(i).getX() + ((gball.get(i).getVx().doubleValue()) * dt) / 1000);
                     gball.get(i).setY(gball.get(i).getY() + ((gball.get(i).getVy().doubleValue()) * dt) / 1000);
                     gball.get(i).draw(g);
