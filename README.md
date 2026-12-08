@@ -49,4 +49,6 @@ Object 2 starts 200 km from object 1 at close to the circular-orbit speed, so it
 - The window size is fixed. A body that leaves the 600 x 600 area is still simulated but not visible.
 - There is no input validation. A blank or non-numeric entry crashes the program.
 
+Claude wrote this README, and I verified its accuracy.
+
 License: MIT.
